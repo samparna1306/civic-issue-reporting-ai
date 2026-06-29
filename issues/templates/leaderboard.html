@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Citizen Leaderboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        .header {
+            background: #1f4e79;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            margin: 30px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background: #1f4e79;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f1f7ff;
+        }
+
+        .rank {
+            font-weight: bold;
+            color: #1f4e79;
+        }
+
+        .points {
+            font-weight: bold;
+            color: #2e7d32;
+        }
+
+        .top1 {
+            background: #fff3cd;
+        }
+
+        .top2 {
+            background: #e3f2fd;
+        }
+
+        .top3 {
+            background: #fce4ec;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 15px;
+            text-decoration: none;
+            color: #1f4e79;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>🏆 Citizen Leaderboard</h1>
+    <p>Top contributors improving the city</p>
+</div>
+
+<div class="container">
+
+    <table>
+        <tr>
+            <th>Rank</th>
+            <th>Name</th>
+            <th>Points</th>
+        </tr>
+
+        {% for user in users %}
+
+        <tr class="
+            {% if forloop.counter == 1 %}top1{% endif %}
+            {% if forloop.counter == 2 %}top2{% endif %}
+            {% if forloop.counter == 3 %}top3{% endif %}
+        ">
+            <td class="rank">
+                {% if forloop.counter == 1 %}🥇
+                {% elif forloop.counter == 2 %}🥈
+                {% elif forloop.counter == 3 %}🥉
+                {% else %}{{ forloop.counter }}
+                {% endif %}
+            </td>
+
+            <td>{{ user.user.username }}</td>
+
+            <td class="points">{{ user.points }}</td>
+        </tr>
+
+        {% endfor %}
+    </table>
+
+    <a class="back" href="{% url 'citizen_dashboard' %}">
+        ⬅ Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

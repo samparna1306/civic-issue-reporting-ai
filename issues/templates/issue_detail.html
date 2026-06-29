@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ issue.title }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 30px;
+        }
+        .card {
+            background: white;
+            max-width: 900px;
+            margin: auto;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.1);
+        }
+        img {
+            width: 100%;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        .badge {
+            display: inline-block;
+            background: #e5e7eb;
+            padding: 5px 10px;
+            border-radius: 20px;
+            margin-right: 10px;
+        }
+        .comment {
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        .alert-messages {
+            background: #ffe6e6;
+            color: #cc0000;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 5px solid #cc0000;
+        }
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            resize: vertical;
+        }
+        button {
+            margin-top: 10px;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <!-- Django Application Messages (Locality Restrictions Warnings) -->
+    {% if messages %}
+        <div class="alert-messages">
+            {% for message in messages %}
+                <strong>Notice:</strong> {{ message }}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <h1>{{ issue.title }}</h1>
+    <p>
+        Reported by
+        <a href="{% url 'public_profile' issue.reporter.id %}">
+            <b>{{ issue.reporter.user.username }}</b>
+        </a>
+    </p>
+
+    {% if issue.image %}
+        <img src="{{ issue.image.url }}" alt="Issue snapshot Image">
+    {% endif %}
+
+    <p><b>Description</b></p>
+    <p>{{ issue.description }}</p>
+
+    {% if issue.ai_summary %}
+        <p><b>AI Summary</b></p>
+        <p>{{ issue.ai_summary }}</p>
+    {% endif %}
+
+    <p>
+        <span class="badge">Category: {{ issue.category }}</span>
+        <span class="badge">Severity: {{ issue.severity }}</span>
+        <span class="badge">Status: {{ issue.status }}</span>
+    </p>
+
+    <p><b>Department:</b> {{ issue.department|default:"Unassigned" }}</p>
+    <p><b>Priority Score:</b> {{ issue.priority_score }}</p>
+    <p><b>Location:</b> {{ issue.location }}</p>
+    <p><b>Created:</b> {{ issue.created_at }}</p>
+
+    {% if issue.is_duplicate and issue.duplicate_of %}
+        <div style="background:#ffe6e6; padding:15px; border-radius:10px; margin-top: 15px;">
+            <b>Duplicate Issue</b><br><br>
+            Original: 
+            <a href="{% url 'issue_detail' issue_id=issue.duplicate_of.id %}">
+                {{ issue.duplicate_of.title }}
+            </a>
+        </div>
+    {% endif %}
+
+    <hr>
+    <h2>Authority Updates</h2>
+    {% for update in issue.updates.all %}
+        <div class="comment">
+            {{ update.message }}
+            <br>
+            <small>{{ update.created_at }}</small>
+        </div>
+    {% empty %}
+        <p>No updates yet.</p>
+    {% endfor %}
+
+    <hr>
+    <h2>Status Timeline</h2>
+    {% for h in issue.history.all %}
+        <div class="comment">
+            <b>{{ h.old_status }} → {{ h.new_status }}</b>
+            <br>
+            <small>
+                {% if h.changed_by %}{{ h.changed_by.user.username }}{% else %}System AI{% endif %}
+                • {{ h.timestamp }}
+            </small>
+        </div>
+    {% empty %}
+        <p>No history.</p>
+    {% endfor %}
+
+    <hr>
+    <!-- ✅ FIX 1: Pulled counter via Django database reverse relationship lookup count directly -->
+    <h2>👍 Upvotes ({{ issue.upvotes.count }})</h2>
+
+    <!-- ✅ FIX 2: Replaced hardcoded string path with standard explicit keyword arguments configuration template routing -->
+    <form method="POST" action="{% url 'upvote_issue' issue_id=issue.id %}">
+        {% csrf_token %}
+        <button type="submit">👍 Upvote</button>
+    </form>
+
+    <hr>
+    <h2>Comments</h2>
+    <form method="POST" action="{% url 'add_comment' issue_id=issue.id %}">
+        {% csrf_token %}
+        {{ comment_form.as_p }}
+        <button type="submit">Post Comment</button>
+    </form>
+    <br>
+
+    <!-- ✅ FIX 3: Changed comment.text back to comment.comment property name to align to models.py field naming specifications -->
+    {% for comment in issue.comments.all %}
+        <div class="comment">
+            <p>
+                <b>
+                    <a href="{% url 'public_profile' comment.user.id %}">
+                        {{ comment.user.user.username }}
+                    </a>
+                </b>
+            </p>
+            <p>{{ comment.comment }}</p>
+            <small>{{ comment.created_at }}</small>
+            <br>
+            {% if comment.user == request.user.profile %}
+                <form method="POST" action="{% url 'delete_comment' comment_id=comment.id %}" style="margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" style="background:red;">Delete</button>
+                </form>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>No comments yet.</p>
+    {% endfor %}
+    <br>
+    <a href="{% url 'community_home' %}">⬅ Back to Community Feed</a>
+</div>
+
+</body>
+</html>

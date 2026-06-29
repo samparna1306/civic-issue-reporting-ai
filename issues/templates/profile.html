@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Profile</title>
+
+    <style>
+        body{
+            margin:0;
+            font-family:Arial, Helvetica, sans-serif;
+            background:#f4f6f9;
+        }
+
+        .navbar{
+            background:#1f2937;
+            color:white;
+            padding:15px 30px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+
+        .navbar a{
+            color:white;
+            text-decoration:none;
+            margin-left:15px;
+            font-weight:bold;
+        }
+
+        .container{
+            width:900px;
+            max-width:95%;
+            margin:40px auto;
+        }
+
+        .profile-card{
+            background:white;
+            border-radius:15px;
+            padding:30px;
+            box-shadow:0 5px 15px rgba(0,0,0,.1);
+        }
+
+        .profile-top{
+            display:flex;
+            align-items:center;
+            gap:30px;
+            flex-wrap:wrap;
+        }
+
+        .profile-top img{
+            width:170px;
+            height:170px;
+            border-radius:50%;
+            object-fit:cover;
+            border:5px solid #2563eb;
+        }
+
+        .default-pic{
+            width:170px;
+            height:170px;
+            border-radius:50%;
+            background:#ddd;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            font-size:70px;
+        }
+
+        h1{
+            margin:0;
+        }
+
+        .info{
+            margin-top:25px;
+        }
+
+        .row{
+            display:flex;
+            justify-content:space-between;
+            padding:15px;
+            border-bottom:1px solid #eee;
+            flex-wrap:wrap;
+        }
+
+        .label{
+            font-weight:bold;
+            color:#555;
+        }
+
+        .buttons{
+            margin-top:35px;
+            display:flex;
+            flex-wrap:wrap;
+            gap:15px;
+        }
+
+        .btn{
+            text-decoration:none;
+            padding:12px 18px;
+            border-radius:8px;
+            color:white;
+            font-weight:bold;
+        }
+
+        .blue{
+            background:#2563eb;
+        }
+
+        .green{
+            background:#16a34a;
+        }
+
+        .orange{
+            background:#ea580c;
+        }
+
+        .gray{
+            background:#4b5563;
+        }
+
+        .red{
+            background:#dc2626;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="navbar">
+
+    <div>
+        <h2>👤 My Profile</h2>
+    </div>
+
+    <div>
+
+        <a href="{% url 'community_home' %}">🏠 Home Feed</a>
+        {% if profile.role == 'citizen' %}
+        <a href="{% url 'citizen_dashboard' %}">
+            Citizen Dashboard
+        </a>
+        {% endif %}
+
+        <a href="{% url 'logout' %}">
+            Logout
+        </a>
+
+    </div>
+
+</div>
+
+<div class="container">
+
+<div class="profile-card">
+
+<div class="profile-top">
+
+{% if profile.profile_picture %}
+
+<img src="{{ profile.profile_picture.url }}">
+
+{% else %}
+
+<div class="default-pic">
+👤
+</div>
+
+{% endif %}
+
+<div>
+
+<h1>{{ profile.user.username }}</h1>
+
+<p>{{ profile.user.email }}</p>
+
+<p>
+Role :
+<b>{{ profile.role|title }}</b>
+</p>
+
+<p>
+Joined :
+{{ profile.created_at }}
+</p>
+
+</div>
+
+</div>
+
+<div class="info">
+
+<div class="row">
+<div class="label">Phone</div>
+<div>{{ profile.phone }}</div>
+</div>
+
+<div class="row">
+<div class="label">Locality</div>
+<div>{{ profile.locality }}</div>
+</div>
+
+<div class="row">
+<div class="label">Points</div>
+<div>{{ profile.points }}</div>
+</div>
+
+<div class="row">
+<div class="label">Email Notifications</div>
+<div>
+
+{% if profile.email_notifications %}
+Enabled
+{% else %}
+Disabled
+{% endif %}
+
+</div>
+</div>
+
+<div class="row">
+<div class="label">Bio</div>
+<div>
+
+{% if profile.bio %}
+{{ profile.bio }}
+{% else %}
+No bio added.
+{% endif %}
+
+</div>
+</div>
+
+</div>
+
+<div class="buttons">
+
+<a href="{% url 'edit_profile' %}" class="btn blue">
+ Edit Profile
+</a>
+
+<a href="{% url 'change_password' %}" class="btn orange">
+ Change Password
+</a>
+
+<a href="{% url 'community_home' %}" class="btn blue">
+Back to Home
+</a>
+
+<a href="{% url 'logout' %}" class="btn red">
+Logout
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+</body>
+</html>

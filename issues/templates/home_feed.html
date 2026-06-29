@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Community Feed</title>
+
+    <style>
+
+        body{
+            margin:0;
+            font-family:Arial;
+            background:#f5f5f5;
+        }
+
+        .topbar{
+            background:#2563eb;
+            color:white;
+            padding:15px 30px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+
+        .topbar a{
+            color:white;
+            text-decoration:none;
+            margin-left:15px;
+            font-weight:bold;
+        }
+
+        .container{
+            width:90%;
+            max-width:1100px;
+            margin:auto;
+            margin-top:30px;
+        }
+
+        .filters{
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            margin-bottom:25px;
+            box-shadow:0 2px 8px rgba(0,0,0,.1);
+        }
+
+        .filters input,
+        .filters select{
+            padding:10px;
+            margin:8px;
+            border:1px solid #ddd;
+            border-radius:6px;
+        }
+
+        .filters button{
+            padding:10px 20px;
+            background:#2563eb;
+            color:white;
+            border:none;
+            border-radius:6px;
+            cursor:pointer;
+        }
+
+        .card{
+
+            background:white;
+            border-radius:12px;
+            padding:20px;
+            margin-bottom:25px;
+            box-shadow:0 2px 8px rgba(0,0,0,.1);
+
+        }
+
+        .profile{
+
+            display:flex;
+            align-items:center;
+            margin-bottom:15px;
+
+        }
+
+        .profile img{
+
+            width:60px;
+            height:60px;
+            border-radius:50%;
+            object-fit:cover;
+            margin-right:15px;
+
+        }
+
+        .issue-image{
+
+            width:100%;
+            max-height:400px;
+            object-fit:cover;
+            border-radius:10px;
+
+        }
+
+        .view-btn{
+
+            display:inline-block;
+            margin-top:15px;
+            background:#2563eb;
+            color:white;
+            padding:10px 18px;
+            text-decoration:none;
+            border-radius:6px;
+
+        }
+
+        .badge{
+
+            display:inline-block;
+            padding:5px 10px;
+            border-radius:20px;
+            background:#e5e7eb;
+            margin-right:8px;
+            font-size:13px;
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="topbar">
+
+    <h2>Community Home</h2>
+
+    <div>
+
+        <a href="{% url 'citizen_dashboard' %}">
+            Dashboard
+        </a>
+
+        <a href="{% url 'profile' %}">
+            My Profile
+        </a>
+
+        <a href="{% url 'logout' %}">
+            Logout
+        </a>
+
+    </div>
+
+</div>
+
+<div class="container">
+
+<form method="GET" class="filters">
+
+    <input
+        type="text"
+        name="search"
+        placeholder="Search issues..."
+        value="{{ request.GET.search }}">
+
+    <select name="category">
+
+        <option value="">All Categories</option>
+
+        {% for c in categories %}
+
+            <option value="{{ c }}">
+                {{ c }}
+            </option>
+
+        {% endfor %}
+
+    </select>
+
+    <select name="locality">
+
+        <option value="">
+            All Localities
+        </option>
+
+        {% for l in localities %}
+
+            <option value="{{ l }}">
+                {{ l }}
+            </option>
+
+        {% endfor %}
+
+    </select>
+
+    <input
+        type="number"
+        name="year"
+        placeholder="Year">
+
+    <select name="status">
+
+        <option value="">Status</option>
+
+        <option value="pending">Pending</option>
+
+        <option value="verified">Verified</option>
+
+        <option value="in_progress">In Progress</option>
+
+        <option value="resolved">Resolved</option>
+
+    </select>
+
+    <button>
+
+        Filter
+
+    </button>
+
+</form>
+
+{% for issue in issues %}
+
+<div class="card">
+
+<div class="profile">
+
+<a href="{% url 'public_profile' issue.reporter.id %}">
+
+{% if issue.reporter.profile_picture %}
+
+<img src="{{ issue.reporter.profile_picture.url }}">
+
+{% else %}
+
+<img src="/media/profile_pictures/default.png">
+
+{% endif %}
+
+</a>
+
+<div>
+
+<b>
+
+<a href="{% url 'public_profile' issue.reporter.id %}">
+
+{{ issue.reporter.user.username }}
+
+</a>
+
+</b>
+
+<br>
+
+{{ issue.reporter.locality }}
+
+</div>
+
+</div>
+
+{% if issue.image %}
+
+<img
+class="issue-image"
+src="{{ issue.image.url }}">
+
+{% endif %}
+
+<h2>
+
+{{ issue.title }}
+
+</h2>
+
+<p>
+
+{{ issue.ai_summary }}
+
+</p>
+
+<div>
+
+<span class="badge">
+
+{{ issue.category }}
+
+</span>
+
+<span class="badge">
+
+{{ issue.severity }}
+
+</span>
+
+<span class="badge">
+
+{{ issue.status }}
+
+</span>
+
+</div>
+
+<p>
+
+{{ issue.created_at }}
+
+</p>
+
+<a
+class="view-btn"
+href="{% url 'issue_detail' issue.id %}">
+
+View Details
+
+</a>
+
+</div>
+
+{% empty %}
+
+<h2 style="text-align:center;">
+
+No Issues Found
+
+</h2>
+
+{% endfor %}
+
+</div>
+
+</body>
+
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Community Feed</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    background:#f4f6f9;
+    margin:0;
+}
+
+.header{
+    background:#1f2937;
+    color:white;
+    padding:20px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.header a{
+    color:white;
+    text-decoration:none;
+    margin-left:15px;
+}
+
+.container{
+    width:900px;
+    margin:30px auto;
+}
+
+.card{
+
+    background:white;
+    margin-bottom:25px;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 3px 10px rgba(0,0,0,.1);
+
+}
+
+.card img{
+
+    width:100%;
+    height:280px;
+    object-fit:cover;
+
+}
+
+.content{
+
+    padding:20px;
+
+}
+
+.category{
+
+    color:#2563eb;
+    font-weight:bold;
+
+}
+
+.status{
+
+    color:green;
+
+}
+
+button{
+
+    padding:10px 18px;
+    background:#2563eb;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+
+<h2>🏠 Community Feed</h2>
+
+<div>
+
+<a href="{% url 'citizen_dashboard' %}">
+Dashboard
+</a>
+
+<a href="{% url 'profile' %}">
+Profile
+</a>
+
+<a href="{% url 'logout' %}">
+Logout
+</a>
+
+</div>
+
+</div>
+
+<div class="container">
+
+{% for issue in issues %}
+
+<div class="card">
+
+{% if issue.image %}
+
+<img src="{{ issue.image.url }}">
+
+{% endif %}
+
+<div class="content">
+
+<h2>{{ issue.title }}</h2>
+
+<p>
+
+<b>By:</b>
+
+{{ issue.reporter.user.username }}
+
+</p>
+
+<p>
+
+<b>Locality:</b>
+
+{{ issue.reporter.locality }}
+
+</p>
+
+<p class="category">
+
+{{ issue.category }}
+
+</p>
+
+<p>
+
+{{ issue.ai_summary|truncatechars:180 }}
+
+</p>
+
+<p>
+
+<b>Severity:</b>
+
+{{ issue.severity }}
+
+</p>
+
+<p class="status">
+ 
+
+{{ issue.status }}
+
+</p>
+
+<p>
+
+{{ issue.created_at }}
+
+</p>
+
+<a href="{% url 'issue_detail' issue.id %}">
+
+<button>
+
+View Details
+
+</button>
+
+</a>
+
+</div>
+
+</div>
+
+{% empty %}
+
+<h2>No Issues Found</h2>
+
+{% endfor %}
+
+</div>
+
+</body>
+
+</html>

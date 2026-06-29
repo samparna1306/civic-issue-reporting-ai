@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Authority Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+        .topbar {
+            background: #0f172a;
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .topbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 15px;
+        }
+
+        .header {
+            text-align: center;
+            font-size: 26px;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        .card b { color: #6b7280; font-size: 13px; }
+        .card p { font-size: 22px; font-weight: 700; margin: 5px 0 0; }
+
+        .search {
+            text-align: center;
+            margin: 20px;
+        }
+
+        .search input, .search select {
+            padding: 8px;
+            margin: 5px;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+        }
+
+        .search button {
+            padding: 8px 14px;
+            border: none;
+            background: #111827;
+            color: white;
+            border-radius: 8px;
+        }
+
+        .filters {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .filters a {
+            margin: 5px;
+            padding: 6px 12px;
+            background: #e5e7eb;
+            border-radius: 20px;
+            text-decoration: none;
+            color: #111827;
+            font-size: 13px;
+        }
+
+        .issue {
+            background: white;
+            margin: 15px auto;
+            max-width: 900px;
+            padding: 18px;
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+
+        .issue h3 { margin: 0; }
+
+        .meta {
+            font-size: 14px;
+            margin: 6px 0;
+            color: #374151;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .pending { background: #fff3cd; color: #92400e; }
+        .verified { background: #dbeafe; color: #1d4ed8; }
+        .progress { background: #ffedd5; color: #c2410c; }
+        .resolved { background: #dcfce7; color: #166534; }
+
+        .btn {
+            padding: 6px 10px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: white;
+            font-size: 13px;
+            margin-right: 6px;
+        }
+
+        .verify { background: #2563eb; }
+        .work { background: #f59e0b; }
+        .done { background: #16a34a; }
+
+        img {
+            width: 100%;
+            border-radius: 10px;
+            margin-top: 10px;
+            max-height: 350px;
+            object-fit: cover;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+    <div>🏛 Government Authority Portal</div>
+    <div>
+        <a href="{% url 'community_home' %}" style="text-decoration:none;">Home</a>
+        <a href="/logout/" style="color:#f87171;">Logout</a>
+        <a href="{% url 'profile' %}" style="margin-right:10px;">
+    👤View Profile
+</a>
+    </div>
+</div>
+
+<div class="header">Issue Management Dashboard</div>
+
+<!-- STATS -->
+<div class="stats">
+    <div class="card">
+        <b>Total</b>
+        <p>{{ total_count }}</p>
+    </div>
+
+    <div class="card">
+        <b>Pending</b>
+        <p>{{ pending_count }}</p>
+    </div>
+
+    <div class="card">
+        <b>Verified</b>
+        <p>{{ verified_count }}</p>
+    </div>
+
+    <div class="card">
+        <b>In Progress</b>
+        <p>{{ in_progress_count }}</p>
+    </div>
+
+    <div class="card">
+        <b>Resolved</b>
+        <p>{{ resolved_count }}</p>
+    </div>
+
+    <a href="{% url 'issue_map' %}" class="card" style="text-decoration:none; color:inherit;">
+        <b> View Map</b>
+    </a>
+</div>
+
+<!-- SEARCH -->
+<form method="GET" class="search">
+    <input type="text" name="q" placeholder="Search issues">
+    <input type="text" name="location" placeholder="Location">
+
+    <select name="category">
+        <option value="">Category</option>
+        <option value="pothole">Pothole</option>
+        <option value="water">Water</option>
+        <option value="garbage">Garbage</option>
+    </select>
+
+    <select name="severity">
+        <option value="">Severity</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+    </select>
+
+    <button type="submit">Search</button>
+</form>
+
+<!-- FILTERS -->
+<div class="filters">
+    <a href="{% url 'authority_dashboard' %}">All</a>
+    <a href="?status=pending">Pending</a>
+    <a href="?status=verified">Verified</a>
+    <a href="?status=in_progress">In Progress</a>
+    <a href="?status=resolved">Resolved</a>
+</div>
+
+<!-- ISSUES -->
+{% for issue in issues %}
+
+<div class="issue">
+
+    <h3>{{ issue.title }}</h3>
+
+    <!-- IMAGE FIX -->
+    {% if issue.image %}
+        <img src="{{ issue.image.url }}">
+    {% endif %}
+
+    <p class="meta"><b>Description:</b> {{ issue.description }}</p>
+
+    <!-- STATUS -->
+    <p>
+        {% if issue.status == "pending" %}
+            <span class="badge pending">Pending</span>
+        {% elif issue.status == "verified" %}
+            <span class="badge verified">Verified</span>
+        {% elif issue.status == "in_progress" %}
+            <span class="badge progress">In Progress</span>
+        {% else %}
+            <span class="badge resolved">Resolved</span>
+        {% endif %}
+    </p>
+
+    <!-- FULL DETAILS -->
+    <p class="meta"><b>Category:</b> {{ issue.category }}</p>
+    <p class="meta"><b>Severity:</b> {{ issue.severity }}</p>
+    <p class="meta"><b>Department:</b> {{ issue.department }}</p>
+    <p class="meta"><b>Location:</b> {{ issue.location }}</p>
+    <p class="meta"><b>Priority Score:</b> {{ issue.priority_score }}</p>
+    <p class="meta"><b>AI Summary:</b> {{ issue.ai_summary }}</p>
+    <p class="meta"><b>Reported By:</b> {{ issue.reporter.user.username }}</p>
+    <p class="meta"><b>Created:</b> {{ issue.created_at }}</p>
+
+    <!-- ASSIGN -->
+    <p class="meta">
+        <b>Assigned To:</b>
+        {% if issue.assigned_to %}
+            {{ issue.assigned_to.user.username }}
+        {% else %}
+            Not Assigned
+        {% endif %}
+    </p>
+
+    <!-- ACTIONS -->
+    <div style="margin-top:10px;">
+        {% if issue.status == "pending" %}
+            <a class="btn verify" href="{% url 'update_issue_status' issue.id 'verified' %}">Verify</a>
+
+        {% elif issue.status == "verified" %}
+            <a class="btn work" href="{% url 'update_issue_status' issue.id 'in_progress' %}">Start Work</a>
+
+        {% elif issue.status == "in_progress" %}
+            <a class="btn done" href="{% url 'update_issue_status' issue.id 'resolved' %}">Mark Resolved</a>
+
+        {% else %}
+            <b style="color:green;">Completed</b>
+        {% endif %}
+        <a class="update" href="{% url 'add_update' issue.id %}">
+        ➕ Add Authority Update
+    </a>
+    </div>
+
+</div>
+
+{% empty %}
+    <p style="text-align:center;">No issues found.</p>
+{% endfor %}
+
+</body>
+</html>

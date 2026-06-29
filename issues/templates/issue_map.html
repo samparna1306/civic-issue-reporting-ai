@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart AI Civic Map</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.css"/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.Default.css"/>
+
+    <style>
+        body { margin:0; font-family:Arial; background:#f4f6f9; }
+
+        h2 {
+            text-align:center;
+            background:#111827;
+            color:white;
+            margin:0;
+            padding:12px;
+        }
+
+        #controls {
+            padding:10px;
+            text-align:center;
+            background:white;
+            position: relative;
+            z-index: 1010; /* Ensures control menus stay clickable above the map */
+        }
+
+        /* ✅ CRITICAL VIEWPORT FIX: Explicit layout context container constraints */
+        #map { 
+            height:85vh; 
+            width: 100%;
+            display: block;
+            position: relative;
+            z-index: 1; /* Establishes Leaflet map vector processing context layers */
+        }
+
+        select, button {
+            padding:8px;
+            margin:5px;
+            border-radius:6px;
+        }
+
+        .legend {
+            position:absolute;
+            bottom:20px;
+            right:20px;
+            background:white;
+            padding:10px;
+            border-radius:10px;
+            font-size:12px;
+            z-index: 1000; /* Stacks color description index over tiles safely */
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>🚨 Smart AI Civic Issue Map</h2>
+
+<!-- FILTER CONTROLS -->
+<div id="controls">
+
+    <form method="GET">
+
+        <!-- TIME FILTER -->
+        <select name="range">
+            <option value="7" {% if range_days == 7 %}selected{% endif %}>Last 7 Days</option>
+            <option value="30" {% if range_days == 30 %}selected{% endif %}>Last 30 Days</option>
+        </select>
+
+        <!-- DEPARTMENT FILTER -->
+        <select name="dept">
+            <option value="">All Departments</option>
+            <option value="water" {% if dept == "water" %}selected{% endif %}>Water</option>
+            <option value="road" {% if dept == "road" %}selected{% endif %}>Road</option>
+            <option value="electricity" {% if dept == "electricity" %}selected{% endif %}>Electricity</option>
+            <option value="garbage" {% if dept == "garbage" %}selected{% endif %}>Garbage</option>
+        </select>
+
+        <button type="submit">Apply</button>
+        <a href="{% url 'community_home' %}" style="text-decoration:none; margin-left:15px; font-weight:bold; color:#4b5563;">⬅ Back</a>
+
+    </form>
+
+</div>
+
+<div id="map"></div>
+
+<div class="legend">
+    🔴 High AI Risk<br>
+    🟠 Medium Risk<br>
+    🟢 Low Risk<br>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+
+<script>
+
+// ---------------- MAP ----------------
+var map = L.map('map').setView([20.2961, 85.8245], 7);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+// ---------------- DATA ----------------
+var issues = [];
+try {
+    issues = JSON.parse('{{ issues_json|escapejs }}');
+} catch(e) {
+    console.error("Data decoding error:", e);
+}
+
+// fallback
+if (issues.length === 0) {
+    issues = [{
+        id: 1,
+        lat: 20.2961,
+        lng: 85.8245,
+        title: "System Active Connection Pin",
+        status: "pending",
+        category: "road",
+        priority: 80,
+        ai_score: 130
+    }];
+}
+
+// SAFE Django URL base
+var issueBaseUrl = "{% url 'issue_detail' 0 %}".replace("0/", "");
+
+// ---------------- CLUSTER ----------------
+var markers = L.markerClusterGroup();
+
+// ---------------- COLORS ----------------
+function getColor(score) {
+    if (score >= 120) return "red";
+    if (score >= 70) return "orange";
+    return "green";
+}
+
+var boundsArray = [];
+
+// ---------------- MARKERS ----------------
+issues.forEach(function(i) {
+    if (!i.lat || !i.lng) return;
+
+    var color = getColor(i.ai_score);
+    var coords = [parseFloat(i.lat), parseFloat(i.lng)];
+    boundsArray.push(coords);
+
+    var marker = L.circleMarker(coords, {
+        radius: 8,
+        color: color,
+        fillColor: color,
+        fillOpacity: 0.8
+    });
+
+    marker.bindPopup(`
+        <b>${i.title}</b><br>
+        Status: ${String(i.status).toUpperCase()}<br>
+        Category: ${i.category}<br>
+        Priority: ${i.priority}<br>
+        <b>AI Score:</b> ${i.ai_score}<br>
+        <hr style="margin:4px 0; border:0; border-top:1px solid #ddd;">
+        <a href="${issueBaseUrl}${i.id}/"
+           style="font-weight:bold;color:#2563eb;text-decoration:none;">
+           🔎 View Details
+        </a>
+    `);
+
+    markers.addLayer(marker);
+});
+
+map.addLayer(markers);
+
+// ---------------- HEAT ----------------
+issues.forEach(function(i) {
+    if (!i.lat || !i.lng) return;
+
+    L.circle([parseFloat(i.lat), parseFloat(i.lng)], {
+        radius: i.ai_score * 5,
+        color: getColor(i.ai_score),
+        fillOpacity: 0.03,
+        weight: 0
+    }).addTo(map);
+});
+
+// ---------------- FIT BOUNDS SAFE ----------------
+if (boundsArray.length === 1) {
+    map.setView(boundsArray[0], 12);
+} else if (boundsArray.length > 1) {
+    var polyline = L.polyline(boundsArray);
+    map.fitBounds(polyline.getBounds(), { padding: [30, 30] });
+}
+
+// refresh
+setTimeout(function() {
+    map.invalidateSize();
+}, 200);
+
+</script>
+
+</body>
+</html>
